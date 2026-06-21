@@ -1,0 +1,26 @@
+1. Create environment (ONLY ONCE)
+python -m venv venv
+
+👉 This creates a folder named venv
+👉 Think: “my project’s private Python setup”
+
+----------------------------------------------------
+
+2. Activate it (EVERY TIME you start work)
+Windows: venv\Scripts\activate
+
+After this, you’ll see: (venv)
+
+👉 Means: you are inside your project box
+
+----------------------------------------------------
+
+3. Run your code
+python app.py
+
+----------------------------------------------------
+
+4. Stop when done
+deactivate
+
+----------------------------------------------------

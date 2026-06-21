@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-body">
+    <div class="glow-bg"></div>
+    <div class="auth-container">
+        <div class="auth-card glass-panel">
+            <div class="auth-header">
+                <i class="fa-solid fa-shield-halved auth-icon"></i>
+                <h2>Vault</h2>
+                <p>Secure. Zero-Knowledge. Yours.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-alert flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="auth-tabs">
+                <button class="tab-btn {% if user_exists %}active{% endif %}" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn {% if not user_exists %}active{% endif %}" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" action="{{ url_for('do_login') }}" method="POST" style="display: {% if user_exists %}block{% else %}none{% endif %};">
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="Master Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Unlock Vault</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" action="{{ url_for('do_register') }}" method="POST" style="display: {% if not user_exists %}block{% else %}none{% endif %};">
+                <div class="input-group">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" name="password" placeholder="New Master Password" required minlength="8">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-check"></i>
+                    <input type="password" name="confirm_password" placeholder="Confirm Password" required minlength="8">
+                </div>
+                <button type="submit" class="btn-primary btn-register">Create Vault</button>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

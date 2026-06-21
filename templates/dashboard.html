@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved gradient-text"></i>
+                <h2>Vault</h2>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Add Credential</h3>
+                <form action="{{ url_for('add') }}" method="POST" class="add-form">
+                    <div class="input-group">
+                        <i class="fa-solid fa-globe"></i>
+                        <input type="text" name="website" placeholder="Website or App" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="username" placeholder="Username or Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-asterisk"></i>
+                        <input type="text" name="password" id="new-password" placeholder="Password" required>
+                    </div>
+                    
+                    <!-- Generator Settings -->
+                    <div class="generator-controls">
+                        <div class="length-slider">
+                            <label>Length: <span id="len-val">16</span></label>
+                            <input type="range" id="pwd-length" min="8" max="32" value="16">
+                        </div>
+                        <div class="gen-toggles">
+                            <label><input type="checkbox" id="chk-uppers" checked> A-Z</label>
+                            <label><input type="checkbox" id="chk-lowers" checked> a-z</label>
+                            <label><input type="checkbox" id="chk-numbers" checked> 0-9</label>
+                            <label><input type="checkbox" id="chk-symbols" checked> !@#</label>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="generatePassword()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-primary mt-15">
+                        <i class="fa-solid fa-plus"></i> Save Credential
+                    </button>
+                </form>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn-danger-outline">
+                    <i class="fa-solid fa-lock"></i> Lock Vault
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="search-bar glass-panel">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search credentials..." onkeyup="filterCards()">
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-alert flash-{{ category }} float-alert">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </header>
+
+            <div class="cards-grid" id="cards-grid">
+                {% if credentials %}
+                    {% for cred in credentials %}
+                    <div class="cred-card glass-panel" data-search="{{ cred.site | lower }} {{ cred.user | lower }}">
+                        <div class="card-header">
+                            <div class="site-icon">{{ cred.site[0] | upper }}</div>
+                            <h3 class="site-name">{{ cred.site }}</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="data-row">
+                                <span class="label">Username</span>
+                                <span class="value user-val">{{ cred.user }}</span>
+                                <button class="icon-btn" onclick="copyText('{{ cred.user }}')" title="Copy Username">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="data-row">
+                                <span class="label">Password</span>
+                                <input type="password" class="pwd-val" value="{{ cred.pwd }}" readonly id="pwd-{{ cred.id }}">
+                                <button class="icon-btn" onclick="toggleVisibility('pwd-{{ cred.id }}')" title="Show/Hide">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                                <button class="icon-btn" onclick="copyText('{{ cred.pwd }}')" title="Copy Password">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <form action="{{ url_for('delete', cid=cred.id) }}" method="POST" onsubmit="return confirm('Delete this credential?');">
+                                <button type="submit" class="btn-danger-text"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-solid fa-vault"></i>
+                        <h3>Your vault is empty</h3>
+                        <p>Add a credential from the sidebar to get started.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
